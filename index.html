@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>进化树排版 · iTOL SVG</title>
+<style>
+:root{--ink:#152f39;--deep:#096c61;--dim:#5e727a;--line:#d7e1df;--mist:#f0f6f4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f5f7f6;color:var(--ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:white;border:1px solid var(--line);border-radius:9px;font-weight:550;line-height:1.4;padding:9px 15px;transition:background .15s}
+button:hover{background:var(--mist)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #77c9b9;outline-offset:2px}
+.primary{background:var(--deep);border-color:var(--deep);color:white}
+.primary:hover{background:#00584f}
+header,main,footer{max-width:1350px;margin:auto;padding:0 4vw}
+header,.flex,.bar,.nav,.row,.tools{display:flex;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}
+header{height:88px}
+.brand{font-weight:720;font-size:19px;letter-spacing:.02em}
+.badge,.muted,footer{color:var(--dim);font-size:13px}
+.badge{font-weight:500;background:#e6efec;padding:2px 9px;border-radius:5px;letter-spacing:.03em}
+.dot{width:8px;height:8px;border-radius:50%;background:#319c81}
+#start{max-width:1000px;margin:5vh auto 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.4vw,42px);letter-spacing:-.03em;line-height:1.35}
+#start p{font-size:16px;color:var(--dim);margin:12px 0 28px}
+#drop,.card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#drop{display:grid;grid-template-columns:1.15fr 1fr;min-height:320px;padding:18px;gap:18px;box-shadow:0 10px 30px #30524f07}
+#target{border:1.6px dashed #86b5aa;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px 10px;background:#f4faf8;cursor:pointer}
+#target:hover{background:#ebf7f3}
+h2{font-size:19px}
+#target button{margin-top:6px;padding:10px 24px}
+#introArt{display:grid;justify-items:center;align-content:center;padding:12px}
+#introArt svg{width:100%;max-width:375px;display:block}
+#introArt button,.link{color:var(--deep);background:none;border:none;font-size:14px;padding:6px}
+#introArt button:hover,.link:hover{text-decoration:underline}
+#start aside{margin:20px 0;color:var(--dim);font-size:14px}
+#veil{position:fixed;inset:10px;background:#e9f8f5f5;z-index:9;border:3px dashed #16786b;border-radius:16px;display:grid;place-items:center;font-size:24px;font-weight:600;pointer-events:none}
+#notice{color:#83440a;background:#fff3e1;padding:12px 16px;border-radius:10px;margin-bottom:16px}
+#editor>.bar{margin:8px 0 18px;flex-wrap:wrap}
+#title{font-size:19px;max-width:50vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:16px}
+.card{display:flex;flex-direction:column;height:clamp(488px,68vh,930px)}
+.nav{border-bottom:1px solid var(--line);padding:12px 14px;justify-content:space-between;flex-wrap:wrap}
+.nav button{font-size:13px;padding:6px 10px}
+.nav .tools{gap:5px}
+#canvas{position:relative;overflow:auto;background:#e9eeed;flex:1;min-height:0}
+#paper{position:relative;margin:auto;background:white;box-shadow:0 2px 10px #15353b18;overflow:hidden}
+#frame{position:absolute;left:0;top:0;border:0;pointer-events:none;transform-origin:0 0;background:white}
+#marker{position:absolute;border:2px solid #1167b2;outline:2px solid white;border-radius:4px;pointer-events:none}
+.nav b{font-size:16px}
+#tools{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+input[type=search],select{min-width:0;width:100%;border-radius:7px;border:1px solid var(--line);padding:7px 9px;background:white;font-size:14px}
+#list{overflow:auto;flex:1;min-height:0}
+.row{padding:9px 14px;border-bottom:1px solid #eef1f1;gap:9px}
+.row:hover,.row.active{background:#f1f8f6}
+.row button{flex:1;text-align:left;padding:0;background:none;border:none;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=checkbox]{accent-color:var(--deep);width:16px;height:16px;margin:0;cursor:pointer}
+input[type=color]{cursor:pointer;width:23px;height:23px;padding:0;border-radius:5px;border:none;outline:1px solid #0001;background:transparent}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:none;border-radius:5px}
+code{font:12px ui-monospace,monospace;color:#61727c}
+.note{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding:11px 14px}
+#list>p{font-size:14px;padding:20px 14px;color:var(--dim)}
+#original[aria-pressed=true]{background:#d8f0e9;color:#075a51}
+footer{padding-top:18px;padding-bottom:24px}
+@media(max-width:850px){#layout,#drop{grid-template-columns:1fr}.card{height:500px}header{height:70px}#start{margin:2vh auto}#title{max-width:85vw}#introArt svg{max-width:285px}#drop{padding:10px}#target{min-height:250px}}
+#layout{grid-template-columns:minmax(0,1fr) 362px}
+header{height:66px}.card{height:clamp(528px,calc(100dvh - 215px),990px)}
+.panel{min-width:0}.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#f6f9f8;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:none;font-size:15px;padding:14px 2px;color:var(--dim);font-weight:500}
+.tabs button.on{color:var(--deep);box-shadow:inset 0 -3px var(--deep);background:white;font-weight:680}
+.pane{flex:1;min-height:0}
+#colors{display:flex;flex-direction:column}
+#colors .nav{padding:9px 14px;font-size:14px}
+.settings{overflow:auto;padding:14px 18px 22px;font-size:14px}
+.settings>label,.pair label{display:block;font-size:13px;color:#526970;margin-top:12px;font-weight:600}
+.settings p{font-size:13px;color:var(--dim);margin:7px 0}
+.settings select,.settings input:not([type=checkbox]),textarea{display:block;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:14px/1.4 system-ui,sans-serif;color:var(--ink);margin-top:5px;min-width:0}
+textarea{resize:vertical;min-height:62px}.settings input[type=checkbox],label{cursor:pointer}
+.checks{gap:18px;font-size:13px;margin:16px 0}
+.status{background:#eff7f5;border:1px solid #dcece7;border-radius:9px;padding:10px 12px;color:#136258;margin-top:10px;overflow-wrap:anywhere;font-size:13px}
+.status strong{display:block;font-size:15px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair label{min-width:0}
+.store{color:var(--deep);width:100%;font-size:14px;margin:6px 0}
+#rules .bar{background:var(--mist);border-radius:6px;margin-top:6px;padding:4px 10px;font-size:12px;overflow-wrap:anywhere}
+#resetAll{white-space:nowrap}
+footer{padding:9px 0}
+@media(max-width:850px){#layout{grid-template-columns:1fr}.card{height:490px}.panel{height:615px}header{height:61px}.tabs button{font-size:14px}#colors .nav{gap:3px}.nav button{padding:6px 8px}}
+</style></head><body>
+<header><div class="flex brand"><svg width="33" height="33" viewBox="0 0 33 33" aria-hidden="true"><rect width="33" height="33" rx="9" fill="#123b42"/><path d="M6 16h5V8h10M11 16v9h10M11 16h10" stroke="white" fill="none" stroke-width="1.6"/><circle cx="23" cy="8" r="3" fill="#ffcf7e"/><circle cx="23" cy="16" r="3" fill="#72ded6"/><circle cx="23" cy="25" r="3" fill="#ff9986"/></svg> 进化树排版 <span class="badge">iTOL · SVG  3.0</span></div><div class="flex muted"><span class="dot"></span>本机处理</div></header>
+<main>
+<div id="notice" role="status" hidden></div>
+<div id="start">
+<h1>为进化树配色，调整基因名与字体</h1>
+<p>拖入 SVG，自动匹配图例与列标题。支持自定义基因斜体、字体、字号和粗细。</p>
+<div id="drop">
+<div id="target"><svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#117b6c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 31V7M14 17 24 7l10 10M7 28v9a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4v-9"/></svg><h2>将 SVG 拖到这里</h2><button class="primary" id="open">选择 SVG 文件</button></div>
+<div id="introArt"><svg viewBox="0 0 360 190" font-family="Arial,sans-serif" font-size="14" aria-label="图例文字上色前后对比"><g fill="#687981" font-size="12"><text x="23" y="30">原始图例</text><text x="213" y="30">上色与斜体</text></g><path d="M155 105h35m-7-7 7 7-7 7" fill="none" stroke="#91a9ac" stroke-width="1.8"/><g id="art"></g></svg><button id="demo">试用示例图 →</button></div></div>
+<aside>导出 SVG 时请显示图例，并保留可编辑文字。已转成轮廓的字或嵌入的位图无法自动上色。</aside></div>
+<input type="file" id="file" accept=".svg,image/svg+xml" hidden>
+<div id="editor" hidden>
+<div class="bar"><div><h2 id="title"></h2><div id="summary" class="muted" aria-live="polite"></div></div><div class="flex"><button id="change">换一张图</button><button id="save" class="primary">下载上色后的 SVG</button></div></div>
+<div id="layout"><div class="card"><div class="nav"><div class="tools"><button id="original" aria-pressed="false">查看原图</button></div><div class="tools"><button id="minus" aria-label="缩小">−</button><span id="zoom" class="muted"></span><button id="plus" aria-label="放大">＋</button><button id="fit">适应窗口</button></div></div>
+<div id="canvas"><div id="paper"><iframe id="frame" title="图片预览" sandbox="allow-same-origin" srcdoc="<!doctype html><html><head><meta http-equiv='Content-Security-Policy' content=&quot;default-src 'none';style-src 'unsafe-inline';img-src data:;font-src data:;base-uri 'none'&quot;></head><body style='margin:0;overflow:hidden'></body></html>"></iframe><div id="marker" hidden></div></div></div>
+<div class="note">点击列表中的名称可定位文字。预览中的蓝框不会写入文件。</div></div>
+<div class="card panel">
+<div class="tabs"><button data-pane="colors" class="on">配色</button><button data-pane="genes">基因斜体</button><button data-pane="fonts">字体</button></div>
+<div id="colors" class="pane">
+<div class="nav"><label class="flex"><input type="checkbox" id="colorOn" checked>自动上色</label><div class="tools"><button id="onlyFields" hidden>只选列标题</button><button id="reset">重置配色</button></div></div>
+<div id="tools"><select id="scope" aria-label="显示范围"><option value="auto">全部自动匹配</option><option value="field">列标题 · Field labels</option><option value="legend">图例 · Legend labels</option><option value="maybe">待确认的文字</option><option value="all">全部可编辑文字</option></select>
+<input type="search" id="search" placeholder="查找文字" aria-label="查找文字"><div class="bar"><span class="muted" id="count"></span><div class="tools"><button class="link" id="all">全选</button><button class="link" id="none">清空</button></div></div></div>
+<div id="list"></div><div class="note">关闭自动上色即可保留全部原色。点击色块可自选颜色。</div></div>
+<div id="genes" class="pane settings" hidden>
+<div class="bar"><label class="flex"><input type="checkbox" id="italic">启用基因斜体</label><button id="justItalic" class="link">仅改斜体</button></div>
+<label for="words">基因名或文字片段</label>
+<textarea id="words" rows="3" placeholder="tet, erm, bla, vanA" spellcheck="false">tet</textarea>
+<p>用逗号、分号或换行分隔。输入 <b>tet</b> 可得到 <i>tet</i>(M)，输入 <b>tet(M)</b> 可得到 <i>tet(M)</i>。</p>
+<label for="geneScope">查找范围</label><select id="geneScope"><option value="annotations">图例和列标题（含图例标题）</option><option value="field">列标题 · Field labels</option><option value="legend">图例项 · Legend labels</option><option value="heading">图例标题</option><option value="tree">树叶标签</option><option value="selected">配色列表中已勾选的文字</option><option value="all">全部可编辑文字</option></select>
+<div class="flex checks"><label class="flex"><input type="checkbox" id="caseOn" checked>区分大小写</label><label class="flex"><input type="checkbox" id="wordOn">仅完整单词</label></div>
+<div class="status" id="geneHits"></div>
+<div class="bar"><button class="link" id="geneNext">定位匹配文字</button><button id="clearGene" class="link">重置斜体</button></div>
+<p>只为命中的片段添加斜体，原图已有的斜体保持不变。</p>
+</div>
+<div id="fonts" class="pane settings" hidden>
+<div class="bar"><strong>按范围设置字体</strong><button class="link" id="justFont">仅改字体</button></div>
+<label for="fontScope">应用范围</label><select id="fontScope"><option value="annotations">图例和列标题（含图例标题）</option><option value="field">列标题 · Field labels</option><option value="legend">图例项 · Legend labels</option><option value="heading">图例标题</option><option value="tree">树叶标签</option><option value="selected">配色列表中已勾选的文字</option><option value="all">全部可编辑文字</option></select>
+<input id="fontFilter" type="search" placeholder="可选，进一步筛选文字" aria-label="筛选字体范围">
+<label for="family">字体</label><select id="family"><option value="">保留原字体</option><option>Arial</option><option>Times New Roman</option><option>Helvetica</option><option>Georgia</option><option>Verdana</option><option>Calibri</option><option value="PingFang SC">苹方</option><option value="Songti SC">宋体</option><option value="Microsoft YaHei">微软雅黑</option><option value="custom">自定义字体…</option></select>
+<input hidden id="custom" type="text" placeholder="输入本机字体名称" aria-label="自定义字体">
+<div class="pair"><label>字号模式<select id="sizeMode"><option value="relative">相对大小 %</option><option value="absolute">SVG 字号 px</option></select></label><label>字号<input id="size" type="number" min="20" max="400" step="1" value="100"></label></div>
+<div class="pair"><label>字重<select id="weight"><option value="">保持原样</option><option value="400">常规</option><option value="700">粗体</option></select></label><label>字形<select id="slant"><option value="">保持原样</option><option value="normal">正体</option><option value="italic">斜体</option></select></label></div>
+<div id="tight" hidden style="background:#fff0da;color:#78430f;padding:6px 9px;font-size:13px;border-radius:8px;margin-top:7px">列标题间距偏小，请放大检查。<button class="link" id="smaller">缩小本组字号</button></div><p>不同缩放比例的文字建议按百分比调整。自定义字体需在查看设备上安装。</p>
+<div class="status" id="fontHits"></div>
+<div class="bar"><button id="fontNext" class="link">定位文字</button><button id="clearFont" class="link">重置本组</button></div>
+<button id="keep" class="store">保留本组，继续设置其他文字</button>
+<div id="rules"></div></div>
+</div></div>
+<footer class="bar"><span>各项修改会叠加，预览后另存 SVG。基因斜体优先于整行字形。</span><button id="resetAll" class="link">重置所有设置</button></footer></div>
+
+</main><div id="veil" hidden>松开以打开 SVG</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), file=$('file'), frame=$('frame'), box=$('canvas'), paper=$('paper');
+const samples=['tet(M)','erm(B)','vanA','blaTEM'];
+const artColors=['#187e77','#d98930','#8164af','#cc5c63'];
+$('art').innerHTML=[0,1].map(k=>artColors.map((c,i)=>'<g transform="translate('+(23+190*k)+' '+(54+i*32)+')"><rect x="0" y="-10" width="13" height="13" rx="2" fill="'+c+'"/><text font-weight="600" x="24" y="1" fill="'+(k?c:'#253844')+'">'+(k?samples[i].replace(/^[a-z]+/,'<tspan font-style="italic">$&</tspan>'):samples[i])+'</text></g>').join('')).join('');
+function demo(){
+ const rows=artColors.map((c,i)=>'<g transform="translate(355,'+(92+i*43)+')"><rect width="18" height="18" rx="3" fill="'+c+'"/><text x="31" y="16">'+samples[i]+'</text></g>').join('');
+ let branches='<path d="M35 164H62V95H90M62 164V233H90M90 95V60H126M90 95V130H126M90 233V198H126M90 233V268H126" stroke="#59717c" stroke-width="2" fill="none"/>';
+ for(let i=0;i<4;i++) branches+='<path d="M126 '+(60+69*i)+'v-15h52m-52 15v15h52" stroke="#59717c" stroke-width="2" fill="none"/>';
+ for(let i=0;i<8;i++)branches+='<text x="188" y="'+(50+69*Math.floor(i/2)+30*(i%2))+'" font-size="14">Leaf 0'+(i+1)+'</text>';
+ load('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 330" font-family="Arial,sans-serif" font-size="19" fill="#223641">'+branches+'<text x="355" y="63" font-weight="bold" id="legend-title">Groups</text>'+rows+'</svg>','示例图.svg');
+}
+</script>
+<script>
+let raw,root,entries=[],shown=[],W,H,scale=1,factor=1,original=false,picked=null,nameOut='',seq=0;
+const rgb=document.createElement('canvas').getContext('2d');
+function hex(c){
+ if(!c||c==='none'||c==='transparent'||/url\(|rgba\(.*?,\s*0\s*\)/.test(c))return '';
+ rgb.fillStyle='#000000';rgb.fillStyle=c;let x=rgb.fillStyle;
+ if(x.startsWith('#'))return x.toUpperCase();
+ let a=x.match(/[\d.]+/g);if(!a||a.length<3)return '';
+ return '#'+a.slice(0,3).map(n=>Math.round(+n).toString(16).padStart(2,'0')).join('').toUpperCase()
+}
+function warn(t=''){$('notice').hidden=!t;$('notice').textContent=t}
+function bounds(e,x0,y0){
+ let b=e.getBoundingClientRect();
+ return {x:b.left-x0,y:b.top-y0,r:b.right-x0,b:b.bottom-y0,w:b.width,h:b.height,c:(b.top+b.bottom)/2-y0}
+}
+const exclude='defs,symbol,clipPath,mask,marker,pattern,filter';
+function hidden(el){return el.closest(exclude)||el.closest('[display="none"],[opacity="0"]')}
+function textParts(r){
+ let a=[];
+ for(let t of r.getElementsByTagNameNS('*','text')){
+  let parts=[...t.children].filter(x=>x.localName==='tspan'&&x.hasAttribute('x')&&(x.hasAttribute('y')||x.hasAttribute('dy')));
+  if(parts.length>1&&parts.map(x=>x.textContent.trim()).join('')===t.textContent.replace(/\s*\n\s*/g,'').trim()&&new Set(parts.map(p=>p.getAttribute('y'))).size>1)a.push(...parts);
+  else a.push(t)
+ }
+ return a
+}
+function getPaint(el,s){
+ let fill=+s.fillOpacity>0?hex(s.fill):'',stroke=+s.strokeOpacity>0?hex(s.stroke):'';
+ if(el.localName==='use'){
+  let id=el.getAttribute('href')||el.getAttributeNS('http://www.w3.org/1999/xlink','href');
+  if(id?.startsWith('#')){
+   let ref=el.ownerDocument.getElementById(id.slice(1));if(ref){let e=ref.matches('symbol,g')?ref.querySelector('rect,path,circle,polygon,ellipse'):ref;
+   if(e){let q=frame.contentWindow.getComputedStyle(e);if(e.hasAttribute('fill')||e.style.fill||q.fill!=='rgb(0, 0, 0)')fill=hex(q.fill);if(q.stroke!=='none')stroke=hex(q.stroke)}}
+  }
+ }
+ if(el.localName==='line'||el.localName==='polyline')return stroke||fill;
+ if(stroke&&(!fill||fill==='#FFFFFF'||fill==='#000000'&&stroke!=='#000000'))return stroke;
+ return fill||stroke
+}
+// iTOL renders some circular field labels as one rotated text node per character.
+function fieldLabels(items,shapes){
+ const dict=new Map(),runs=[],replaced=new Set();
+ for(const e of items)if(e.hint&&e.auto){
+  if(!dict.has(e.label))dict.set(e.label,new Set());
+  dict.get(e.label).add(e.col);
+ }
+ const byGroup=new Map();
+ for(const z of shapes){
+  if(!z.group||z.line)continue;
+  if(!byGroup.has(z.group))byGroup.set(z.group,[]);
+  byGroup.get(z.group).push(z)
+ }
+ let last=null;
+ for(const e of items){
+  if(!e.group)continue;
+  let y=e.el.getAttribute('y'),x=e.el.getAttribute('x'),solo=Array.from(e.label).length===1;
+  const curve=e.flattened||solo&&y!==null&&x!==null&&!!e.el.getAttribute('transform');
+  let same=curve&&last&&last.curve&&last.group===e.group&&last.y===y&&last.x===x;
+  if(same){
+   const p=last.parts.at(-1).b,b=e.b;
+   same=Math.hypot(b.x-p.x,b.y-p.y)<2.5*Math.max(p.h,p.w,b.h,b.w);
+   if(e.flattened){
+    const u=last.parts.at(-1).el.getScreenCTM(),v=e.el.getScreenCTM(),len=Math.hypot(u.a,u.b);
+    const forward=((v.e-u.e)*u.a+(v.f-u.f)*u.b)/len,side=Math.abs((v.e-u.e)*u.b-(v.f-u.f)*u.a)/len;
+    same=forward>0&&forward<e.fs0*1.8&&side<e.fs0*.45&&last.parts.at(-1).i+1===e.i
+   }
+  }
+  if(!same){last={parts:[],group:e.group,y,x,curve};runs.push(last)}
+  last.parts.push(e)
+ }
+ const pref=new Map();
+ for(const run of runs){
+  const parts=run.parts,first=parts[0],label=parts.map(e=>e.el.textContent).join('').trim().replace(/\s+/g,' ');
+  const markers=byGroup.get(run.group)||[];
+  let unique=dict.get(label),known=unique?.size===1?[...unique][0]:null;
+  if(!known&&!markers.length&&parts.length===1)continue;
+  const boxes=parts.map(e=>e.b),x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y)),
+    r=Math.max(...boxes.map(b=>b.r)),b=Math.max(...boxes.map(b=>b.b));
+  let col=null,confident=false;
+  if(run.curve&&!first.flattened&&markers.length){
+   if(!pref.has(run.group)){
+    const cols=new Map();
+    for(const m of markers){
+     if(!m.el.matches('rect,circle,ellipse'))continue;
+     const el=m.el,rec=el.localName==='rect',w=rec?+el.getAttribute('width'):2*+(el.getAttribute('r')||el.getAttribute('rx'));
+     const radius=rec?+el.getAttribute('x')+w/2:+el.getAttribute('cx');
+     if(!w||radius<=0)continue;
+     const key=radius.toFixed(3);
+     if(!cols.has(key))cols.set(key,{radius,w,counts:new Map()});
+     const counts=cols.get(key).counts;counts.set(m.color,(counts.get(m.color)||0)+1)
+    }
+    pref.set(run.group,[...cols.values()])
+   }
+   const band=Math.abs(+run.y);
+   const near=pref.get(run.group).filter(q=>Math.abs(q.radius-band)<q.w*.83).sort((u,v)=>Math.abs(u.radius-band)-Math.abs(v.radius-band))[0];
+   if(near){
+    const counts=[...near.counts].sort((a,b)=>b[1]-a[1]);
+    col=counts[0][0];confident=counts[0][1]/counts.reduce((n,p)=>n+p[1],0)>.85
+   }
+  }
+  if(!col&&first.flattened&&first.prior!=='#000000'&&parts.length>1){col=first.prior;confident=true}
+  if(!col&&markers.length){
+   const tr=first.el.getScreenCTM(),u=Math.hypot(tr.a,tr.b),ax=tr.a/u,ay=tr.b/u;
+   const h=Math.hypot(tr.c,tr.d)*first.el.getBBox().height;
+   let min=Infinity;
+   for(const z of markers){
+    const dx=(z.b.x+z.b.r-x-r)/2,dy=z.b.c-(y+b)/2;
+    const off=Math.abs(dx*ay-dy*ax)/h;
+    const dist=(Math.abs(dx*ax+dy*ay)-Math.hypot(r-x,b-y)/2)/h;
+    if(off>.66||dist<-.7||dist>5||Math.max(z.b.w,z.b.h)>3.5*h)continue;
+    let score=off*4+Math.abs(dist);
+    if(score<min){min=score;col=z.color;confident=off<.47&&dist<3.5}
+   }
+  }
+  if(known&&(!confident||!run.curve)){col=known;confident=true}
+  if(!col&&parts.length===1)continue;
+  const entry={...first,parts,label,field:true,auto:confident,maybe:!confident,
+    b:{x,y,r,b,w:r-x,h:b-y,c:(y+b)/2},col:col||first.prior};
+  for(const p of parts)replaced.add(p);
+  run.entry=entry
+ }
+ return [...runs.map(q=>q.entry).filter(Boolean),...items.filter(e=>!replaced.has(e))]
+}
+function dataGroup(el){
+ const holder=el.closest('[id="datasetHolder"],[id*="fieldlabels" i],[class*="field-label" i]');
+ if(!holder)return null;
+ let g=el;while(g.parentElement&&g.parentElement!==holder)g=g.parentElement;
+ return g.localName==='g'?g:holder
+}
+
+function analyze(){
+ const win=frame.contentWindow, base=root.getBoundingClientRect(), style=e=>win.getComputedStyle(e);
+ const geo=e=>bounds(e,base.left,base.top);
+ let texts=textParts(root),a=[],shapes=[];
+ for(let [i,el] of texts.entries()){
+  const label=el.textContent.trim().replace(/\s+/g,' ');
+  if(!label||hidden(el))continue;
+  const b=geo(el),s=style(el);if(!b.h||!b.w||s.visibility==='hidden'||+s.opacity===0)continue;
+  const tr=el.getScreenCTM(), angle=tr?Math.abs(Math.atan2(tr.b,tr.a)):0;
+  const flat=!dataGroup(el)&&!el.closest('#treeHolder')&&Array.from(label).length===1&&/^translate\([^)]+\)\s*rotate/.test(el.getAttribute('transform')||'')&&angle>.06;
+  a.push({el,i,label,b,angle,flattened:flat,fs0:parseFloat(s.fontSize)*Math.hypot(tr.a,tr.b),group:flat?root:dataGroup(el),tree:!!el.closest("#treeHolder"),prior:hex(s.fill)||'#000000',auto:false,maybe:false,sel:false,anc:el.closest('g'),hint:!!el.closest('[id*="legend" i],[class*="legend" i]')})
+ }
+ if(!a.length)return a;
+ for(let el of root.querySelectorAll('rect,circle,ellipse,polygon,polyline,path,line,use')){
+  if(hidden(el)||el.closest('text'))continue;
+  let b=geo(el);
+  if(b.w<.01||b.w>W*.55||b.h>H*.88||b.w<.34*b.h)continue;
+  const s=style(el);if(s.visibility==='hidden'||+s.opacity===0)continue;
+  let color=getPaint(el,s);if(!color)continue;
+  let line=b.h<b.w*.18;
+  if(line&&!hex(s.stroke))continue;
+  shapes.push({el,group:dataGroup(el),b,color,line,anc:el.closest('g'),hint:!!el.closest('[id*="legend" i],[class*="legend" i]')})
+ }
+ shapes.sort((u,v)=>u.b.c-v.b.c);
+ function lower(y){let i=0,j=shapes.length;while(i<j){let m=(i+j)>>1;if(shapes[m].b.c<y)i=m+1;else j=m}return i}
+ let pairs=[];
+ for(let e of a){
+  e.col=e.prior;
+  if(e.angle>.065||e.group||e.tree)continue;
+  let t=e.b,h=t.h,best=Infinity;
+  for(let k=lower(t.c-h*.57);k<shapes.length;k++){
+   const z=shapes[k],b=z.b;if(z.group||e.hint&&!z.hint)continue;
+   if(b.c>t.c+h*.57)break;
+   let dy=Math.abs(b.c-t.c)/h,gap=(t.x-b.r)/h,w=b.w/h,v=b.h/h;
+   if(gap<-.14||gap>3.15||w<.22||w>4.4||v>1.92||(!z.line&&v<.18))continue;
+   let same=z.anc&&z.anc===e.anc,common=e.hint||z.hint;
+   let score=dy*2+Math.max(0,gap)*.6+Math.abs(.83-w)*.19+Math.abs(.8-v)*.19-(same?.28:0)-(common?.34:0)+(z.line?.6:0)+(z.color==='#000000'||z.color==='#FFFFFF'?.35:0);
+   if(score<best){best=score;e.cand={z,dy,gap,w,v,same,common,score}}
+  }
+  if(e.cand)pairs.push(e)
+ }
+ pairs.sort((a,b)=>a.b.c-b.b.c);
+ for(let j=0;j<pairs.length;j++){
+  let e=pairs[j],{z,dy,gap,w,v,same,common,score}=e.cand,h=e.b.h,rep=false;
+  for(let i=j-1;i>=0&&e.b.c-pairs[i].b.c<h*6;i--){
+   let q=pairs[i],b=q.cand.z.b;
+   if(q.cand.z===z||Math.abs(q.b.h-h)>.35*h)continue;
+   if((Math.abs(q.b.x-e.b.x)<.48*h&&Math.abs(b.x-z.b.x)<.6*h&&e.b.c-q.b.c>.55*h)||
+      (e.b.c-q.b.c<.27*h&&Math.abs(z.b.w-b.w)<.42*h&&Math.abs(q.cand.gap-gap)<.45)){
+    rep=true;q.rep=true;break
+   }
+  }
+  if(rep)e.rep=true
+ }
+ const lineRows=new Map();
+ for(const e of pairs){
+  const z=e.cand.z;
+  if(!z.line)continue;
+  const key=[Math.round(z.b.w*10/e.b.h),Math.round(z.b.x*5/e.b.h)].join('/');
+  let stats=lineRows.get(key);if(!stats){stats={n:0,colors:new Set()};lineRows.set(key,stats)}
+  stats.n++;stats.colors.add(z.color);e.lineGroup=stats
+ }
+ const used=new Set();
+ for(let e of pairs.sort((a,b)=>a.cand.score-b.cand.score)){
+  let {z,dy,gap,w,v,same,common,score}=e.cand;
+  if(used.has(z))continue;
+  let neutral=['#000000','#FFFFFF'].includes(z.color);
+  let strong=dy<.36&&gap<1.45&&w>=.36&&v>=.34&&w<1.95&&!neutral;
+  let good=(common&&dy<.51)||(e.rep&&dy<.45&&gap<2.5&&(!z.line||!neutral))||(strong&&(same||gap<.95));
+  if(z.line&&!common&&(!e.lineGroup||e.lineGroup.n<2||e.lineGroup.colors.size<2))good=false;
+  if(!good&&neutral&&!common)continue;
+  e.auto=!!good;e.maybe=!good;e.col=z.color;used.add(z)
+ }
+ for(let e of a)e.initial=e.el.cloneNode(true);
+ a=fieldLabels(a,shapes);
+ for(let e of a){e.base=e.col;e.sel=e.auto;e.legend=e.auto&&!e.field}
+ for(const e of a)if(!e.tree&&!e.field&&!e.legend&&!e.hint&&e.angle<.06&&shapes.some(z=>!z.line&&z.b.w>e.b.w&&z.b.h>e.b.h*2&&Math.abs(e.b.x-z.b.x)<e.b.h&&Math.abs(e.b.y-z.b.y)<e.b.h&&a.some(t=>t.legend&&t.b.c>e.b.c&&t.b.c<z.b.b&&t.b.x>=z.b.x&&t.b.x<z.b.r)))e.hint=true;
+ return a
+}
+function paint(el,col){
+ for(let x of [el,...el.querySelectorAll('tspan,textPath,a')]){
+  x.setAttribute('fill',col);x.style.setProperty('fill',col,'important')
+ }
+}
+let saved=[],cursor={},changes=0;
+const partsOf=e=>e.parts||[e];
+function inScope(e,k){
+ if(k==='annotations')return e.field||e.legend||e.hint;
+ if(k==='all')return true;
+ if(k==='heading')return e.hint&&!e.legend;
+ if(k==='selected')return e.sel;
+ return !!e[k]
+}
+function ranges(e,terms){
+ if(!terms.length||!inScope(e,$('geneScope').value))return [];
+ const str=e.full,source=$('caseOn').checked?str:str.toLowerCase(),matches=[];
+ const word=c=>!!c&&/[\p{L}\p{N}_]/u.test(c);
+ for(let i=0;i<source.length;){
+  const tok=terms.find(t=>source.startsWith(t,i)&&(!$('wordOn').checked||(!word(source[i-1])&&!word(source[i+t.length]))));
+  if(tok){matches.push([i,i+tok.length]);i+=tok.length}else i++;
+ }
+ return matches
+}
+function genes(){
+ let t=$('words').value;if(!$('caseOn').checked)t=t.toLowerCase();
+ return [...new Set(t.split(/[，,;；\n]+/).map(v=>v.trim()).filter(Boolean))].sort((a,b)=>b.length-a.length)
+}
+function mark(el,offset,ranges){
+ const doc=el.ownerDocument,walker=doc.createTreeWalker(el,4),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){
+  const s=n.nodeValue,end=offset+s.length;
+  const spans=ranges.filter(([a,b])=>a<end&&b>offset).map(([a,b])=>[Math.max(0,a-offset),Math.min(s.length,b-offset)]);
+  offset=end;if(!spans.length||!s)continue;
+  function italic(v){v.setAttribute('font-style','italic');v.style.setProperty('font-style','italic','important')}
+  if(n.parentElement.childNodes.length===1&&spans.length===1&&spans[0][0]===0&&spans[0][1]===s.length){italic(n.parentElement);continue}
+  const f=doc.createDocumentFragment();let i=0;
+  for(const [a,b] of spans){
+   if(a>i)f.append(s.slice(i,a));
+   const span=doc.createElementNS('http://www.w3.org/2000/svg','tspan');italic(span);span.textContent=s.slice(a,b);f.append(span);i=b
+  }
+  if(i<s.length)f.append(s.slice(i));n.replaceWith(f)
+ }
+}
+function settings(){
+ let family=$('family').value;if(family==='custom')family=$('custom').value.trim().replace(/["';{}<>\\]/g,'');
+ const absolute=$('sizeMode').value==='absolute',n=$('size').valueAsNumber;
+ const size=$('size').checkValidity()&&Number.isFinite(n)&&(absolute||n!==100)?n:0;
+ const weight=$('weight').value,slant=$('slant').value;
+ return {scope:$('fontScope').value,filter:$('fontFilter').value.toLowerCase().trim(),family,absolute,size,weight,slant,active:!!(family||size||weight||slant)}
+}
+function applies(e,r){return inScope(e,r.scope)&&(!r.filter||e.label.toLowerCase().includes(r.filter))}
+function typeset(el,p,rules){
+ if(!rules.length)return;
+ let styles={};
+ for(const f of rules){
+  if(f.family)styles['font-family']='"'+f.family+'"';
+  if(f.size)styles['font-size']=+(f.absolute?f.size:p.fs*f.size/100).toFixed(4)+'px';
+  if(f.weight)styles['font-weight']=f.weight;
+  if(f.slant)styles['font-style']=f.slant
+ }
+ for(const x of [el,...el.querySelectorAll('tspan,textPath,a')]){
+  for(const [key,v] of Object.entries(styles)){
+   x.style.setProperty(key,v,'important');
+  }
+ }
+}
+function initType(){
+ const win=frame.contentWindow;
+ for(const e of entries){
+  e.full='';e.b0=e.b;
+  for(const p of partsOf(e)){
+   p.offset=e.full.length;e.full+=p.initial.textContent;
+   p.fs=parseFloat(win.getComputedStyle(p.el).fontSize)||12;
+   p.width=p.el.getComputedTextLength();
+   p.tr=p.initial.getAttribute('transform')||'';
+   p.rot=p.tr.match(/^\s*rotate\(\s*([-+.\deE]+)\s*\)\s*$/);
+   p.xy=p.tr.match(/^\s*translate\(\s*([-+.\deE]+)[,\s]+([-+.\deE]+)\s*\)\s*rotate\(\s*([-+.\deE]+)\s*\)\s*$/);
+  }
+ }
+}
+function reflow(e){
+ const parts=e.parts;if(!parts||parts.length<2||!e.rules?.length||original)return;
+ let d=0,dx=0,dy=0;
+ const ratios=parts.map(p=>p.width>0?p.el.getComputedTextLength()/p.width:1);
+ for(let i=parts.length-2;i>=0;i--){
+  const p=parts[i],q=parts[i+1],diff=ratios[i]-1;
+  if(p.rot&&q.rot){
+   let delta=Number(q.rot[1])-Number(p.rot[1]);delta-=360*Math.round(delta/360);
+   d+=delta*diff;p.el.setAttribute('transform','rotate('+(+p.rot[1]-d).toFixed(6)+')')
+  }else if(p.xy&&q.xy){
+   dx+=(q.xy[1]-p.xy[1])*diff;dy+=(q.xy[2]-p.xy[2])*diff;
+   p.el.setAttribute('transform','translate('+(+p.xy[1]-dx).toFixed(5)+' '+(+p.xy[2]-dy).toFixed(5)+') rotate('+p.xy[3]+')')
+  }
+ }
+}
+function update(e){
+ for(const p of partsOf(e)){
+  const el=p.initial.cloneNode(true);
+  if(!original){
+   if(e.tint)paint(el,e.col);
+   typeset(el,p,e.rules);
+   if(e.emph)mark(el,p.offset,e.matches)
+  }
+  p.el.replaceWith(el);p.el=el
+ }
+}
+function refresh(){
+ if(!root)return;
+ const terms=genes(),draft=settings(),rules=[...saved,...(draft.active?[draft]:[])];
+ let changed=[],nc=0,ni=0,nf=0;
+ for(const e of entries){
+  e.matches=ranges(e,terms);e.emph=$('italic').checked&&!!e.matches.length;
+  e.fontMatch=applies(e,draft);e.rules=rules.filter(r=>applies(e,r));e.tint=$('colorOn').checked&&e.sel;
+  if(e.tint)nc++;if(e.emph)ni++;if(e.rules.length)nf++;
+  let key=JSON.stringify([original,e.tint?e.col:null,e.emph?e.matches:null,e.rules]);
+  if(key!==e.key){e.key=key;changed.push(e);update(e)}
+ }
+ for(const e of changed)reflow(e);
+ const br=root.getBoundingClientRect();
+ for(const e of changed){
+  const rects=partsOf(e).map(p=>bounds(p.el,br.left,br.top));
+  const x=Math.min(...rects.map(r=>r.x)),y=Math.min(...rects.map(r=>r.y)),r=Math.max(...rects.map(r=>r.r)),b=Math.max(...rects.map(r=>r.b));
+  e.b={x,y,r,b,c:(y+b)/2,w:r-x,h:b-y}
+ }
+ if(picked)draw();crowding();
+ const hit=entries.filter(e=>e.matches.length),fm=entries.filter(e=>e.fontMatch);
+ function hits(id,arr,desc){
+  let el=$(id);el.replaceChildren();let b=document.createElement('strong');b.textContent=desc;el.append(b);
+  if(arr.length){let example=arr[0];el.append(example.label.slice(0,40)+(arr.length>1?' 等':' '))}
+ }
+ hits('geneHits',hit,'匹配 '+hit.length+' 处文字，共 '+hit.reduce((s,e)=>s+e.matches.length,0)+' 个片段');
+ hits('fontHits',fm,'当前范围有 '+fm.length+' 处文字'+(draft.active?' · 已预览':''));
+ $('geneNext').disabled=!hit.length;$('fontNext').disabled=!fm.length;$('keep').disabled=!fm.length||!draft.active;
+ $('save').disabled=!nc&&!ni&&!nf;
+ $('summary').textContent='上色 '+nc+' 处　·　基因斜体 '+ni+' 处　·　字体 '+nf+' 处';
+ $('save').textContent='下载 SVG'
+}
+function showEdits(){
+ if(original){original=false;$('original').textContent='查看原图';$('original').setAttribute('aria-pressed','false')}
+}
+function locate(key){
+ const seq=entries.filter(e=>key==='gene'?e.matches.length:e.fontMatch);
+ if(!seq.length)return;
+ const n=(cursor[key]||0)%seq.length;cursor[key]=n+1;picked=seq[n];focusEntry()
+}
+function blankFont(){
+ $('family').value='';$('custom').value='';$('custom').hidden=true;
+ $('sizeMode').value='relative';sizeMode();$('weight').value='';$('slant').value='';$('fontFilter').value='';
+}
+function sizeMode(){
+ let abs=$('sizeMode').value==='absolute',el=$('size');
+ el.min=abs?1:20;el.max=abs?512:400;el.step=abs?0.1:1;el.value=abs?14:100
+}
+function rulesUI(){
+ $('rules').replaceChildren();
+ saved.forEach((r,i)=>{
+  const row=document.createElement('div'),btn=document.createElement('button');row.className='bar';btn.className='link';btn.textContent='移除';
+  btn.onclick=()=>{saved.splice(i,1);rulesUI();showEdits();refresh()};
+  let label=[...$('fontScope').options].find(x=>x.value===r.scope).text;
+  row.append([label,r.filter,r.family,r.size?r.size+(r.absolute?' px':'%'):'',r.weight==='700'?'加粗':r.weight?'常规':'',r.slant==='italic'?'斜体':r.slant?'正体':''].filter(Boolean).join(' · '),btn);$('rules').append(row)
+ })
+}
+function resetGene(){$('italic').checked=false;$('words').value='tet';$('caseOn').checked=true;$('wordOn').checked=false;$('geneScope').value='annotations'}
+function resetStyle(){
+ saved=[];cursor={};resetGene();blankFont();$('fontScope').value='annotations';$('colorOn').checked=true;rulesUI()
+}
+function crowding(){
+ let ratio=1,problem=null;
+ const list=entries.filter(e=>e.field&&e.parts?.length>1);
+ for(let i=0;i<list.length;i++){
+  const e=list[i];if(!e.fontMatch||!e.rules.length)continue;
+  let p=e.parts.at(-1),a=p.el.getScreenCTM(),em=parseFloat(frame.contentWindow.getComputedStyle(p.el).fontSize)*Math.hypot(a.c,a.d);
+  const b=p.el.getBoundingClientRect();
+  for(const j of [i-1,i+1]){
+   const q=list[j]?.parts.at(-1);if(!q)continue;
+   let c=q.el.getBoundingClientRect(),dx=(c.right+c.left-b.right-b.left)/2,dy=(c.bottom+c.top-b.bottom-b.top)/2;
+   if(Math.abs(dx*a.a+dy*a.b)/Math.hypot(a.a,a.b)>em*1.3)continue;
+   const gap=Math.abs(dx*a.b-dy*a.a)/Math.hypot(a.a,a.b);
+   if(gap>0.12*em&&gap<1.08*em&&gap/(em*1.16)<ratio){ratio=gap/(em*1.16);problem=e}
+  }
+ }
+ $('tight').hidden=!problem||original;
+ $('smaller').onclick=()=>{
+  let n=$('size'),size=+$('size').value||100;
+  n.value=Math.max(+n.min,Math.floor(size*ratio));
+  showEdits();picked=problem;refresh();focusEntry()
+ }
+}
+
+function row(e){
+ const r=document.createElement('div');r.className='row'+(picked===e?' active':'');
+ const box=document.createElement('input'),name=document.createElement('button'),sw=document.createElement('input'),value=document.createElement('code');
+ box.type='checkbox';box.checked=e.sel;box.setAttribute('aria-label','选择 '+e.label);
+ if(e.field){const tag=document.createElement('small');tag.textContent='列';tag.title='Field label';tag.style.cssText='font-size:11px;background:#d9f1eb;border-radius:4px;padding:0 4px;color:#0a675b';r.append(tag)}
+ name.textContent=e.label;name.title='定位 '+e.label;
+ sw.type='color';sw.value=e.col;sw.setAttribute('aria-label',e.label+' 的颜色');value.textContent=e.col;
+ box.onchange=()=>{e.sel=box.checked;showEdits();if(e.sel)$('colorOn').checked=true;refresh()};
+ name.onclick=()=>{document.querySelector('.row.active')?.classList.remove('active');r.classList.add('active');picked=e;focusEntry()};
+ sw.oninput=()=>{e.col=sw.value.toUpperCase();value.textContent=e.col;e.sel=box.checked=true;showEdits();if(e.sel)$('colorOn').checked=true;refresh()};
+ r.prepend(box);r.append(name,sw,value);return r
+}
+function listing(){
+ const filter=$('scope').value,s=$('search').value.trim().toLowerCase();
+ shown=entries.filter(e=>(filter==='all'||e[filter])&&e.label.toLowerCase().includes(s));
+ $('count').textContent=shown.length+' 处';const list=$('list');list.replaceChildren();
+ $('all').disabled=!shown.length||filter==='all'&&!s;$('none').disabled=!shown.length;
+ const frag=document.createDocumentFragment();
+ if(!shown.length){let p=document.createElement('p');p.textContent='此范围内没有匹配文字。';frag.append(p)}
+ let i=0;
+ function next(){const end=Math.min(i+200,shown.length);while(i<end)frag.append(row(shown[i++]));list.append(frag)}
+ list.onscroll=()=>{if(list.scrollTop+list.clientHeight>list.scrollHeight-130&&i<shown.length)next()};
+ next();list.scrollTop=0;refresh()
+}
+function draw(){
+ const k=scale*factor;
+ paper.style.width=W*k+'px';paper.style.height=H*k+'px';frame.style.transform='scale('+k+')';
+ paper.style.marginTop=Math.max(0,(box.clientHeight-H*k)/2)+'px';
+ $('zoom').textContent=Math.round(factor*100)+'%';
+ const mark=$('marker');mark.hidden=!picked;
+ if(picked){let b=picked.b;Object.assign(mark.style,{left:b.x*k-4+'px',top:b.y*k-3+'px',width:b.w*k+8+'px',height:b.h*k+6+'px'})}
+}
+function fit(){scale=Math.min((box.clientWidth-24)/W,(box.clientHeight-24)/H);factor=1;picked=null;draw();box.scrollTo(0,0)}
+function focusEntry(){
+ let b=picked.b;
+ factor=Math.max(1,Math.min(80,(picked.field?145:25)/(b.h*scale),(box.clientWidth-40)/(b.w*scale)));
+ draw();box.scrollTo((b.x+b.w/2)*scale*factor-box.clientWidth/2,b.c*scale*factor-box.clientHeight/2)
+}
+function zoom(mult){
+ let prev=factor,x=box.scrollLeft+box.clientWidth/2,y=box.scrollTop+box.clientHeight/2;
+ factor=Math.min(80,Math.max(1,factor*mult));draw();
+ box.scrollTo(x*factor/prev-box.clientWidth/2,y*factor/prev-box.clientHeight/2)
+}
+</script>
+<script>
+function load(src,title){
+ try{
+ warn();
+ if(/<!ENTITY\s/i.test(src))throw Error('请使用不含自定义 XML 实体的普通 SVG。');
+ const parsed=new DOMParser().parseFromString(src,'image/svg+xml'),svg=parsed.documentElement;
+ if(svg.localName!=='svg'||svg.namespaceURI!=='http://www.w3.org/2000/svg'||parsed.querySelector('parsererror'))throw Error('无法读取这张图。请使用完整、未压缩的 SVG 文件。');
+ if(svg.querySelector('script,foreignObject,iframe,object,embed,animate,animateTransform,set')||/\son[a-z]+\s*=\s*["']/i.test(src))throw Error('请导出不含交互脚本的静态 SVG。');
+ const doc=frame.contentDocument;
+ if(!doc?.body)throw Error('预览尚未就绪，请稍后重试。');
+ const v=svg.viewBox.baseVal;
+ let w=v.width,h=v.height;
+ if(!w||!h){w=parseFloat(svg.getAttribute('width'));h=parseFloat(svg.getAttribute('height'))}
+ if(!(w>0&&h>0)){w=1200;h=900}
+ let unit=Math.min(6000/Math.max(w,h),Math.max(1,1100/Math.max(w,h)));
+ W=Math.max(1,Math.round(w*unit));H=Math.max(1,Math.round(h*unit));
+ raw=parsed;root=doc.importNode(svg,true);
+ if(!v.width||!v.height)root.setAttribute('viewBox','0 0 '+w+' '+h);
+ for(const [p,n] of [['width',W],['height',H]]){
+ frame.style[p]=n+'px';root.style.setProperty(p,n+'px','important')
+ }
+ root.style.setProperty('display','block','important');
+ doc.body.replaceChildren(root);
+ $('start').hidden=true;$('editor').hidden=false;
+ $('title').textContent=title;nameOut=title.replace(/\.svg$/i,'')+'_图例上色.svg';
+ original=false;$('original').textContent='查看原图';$('original').setAttribute('aria-pressed','false');
+ entries=analyze();initType();resetStyle();switchTab('colors');picked=null;$('fonts').scrollTop=$('genes').scrollTop=0;
+ $('onlyFields').hidden=!entries.some(e=>e.field&&e.auto);const match=entries.some(e=>e.auto),maybe=entries.some(e=>e.maybe);
+ $('scope').value=match?'auto':maybe?'maybe':'all';$('search').value='';
+ if(!entries.length)warn('没有可编辑的文字。请在导出 SVG 时保留文本，避免将字转成路径或位图。');
+ else if(!match){warn('未检测到明确的图例色块。仍可调整字体，或在全部文字中指定颜色。');$('geneScope').value='all';$('fontScope').value='all'}
+ listing();fit();
+ }catch(e){warn(e.message)}
+}
+async function openFile(f){
+ if(!f)return;
+ const id=++seq;
+ try{const src=await f.text();if(id===seq)load(src,f.name)}catch(e){warn('文件读取失败，请重新选择。')}
+}
+$('target').onclick=()=>file.click();$('change').onclick=()=>file.click();file.onchange=()=>{openFile(file.files[0]);file.value=''};
+$('demo').onclick=demo;
+let drag=0;
+window.addEventListener('dragenter',ev=>{if(ev.dataTransfer.types.includes('Files')){drag++;$('veil').hidden=false}});
+window.addEventListener('dragleave',()=>{if(--drag<=0){drag=0;$('veil').hidden=true}});
+window.addEventListener('dragover',ev=>ev.preventDefault());
+window.addEventListener('drop',ev=>{ev.preventDefault();drag=0;$('veil').hidden=true;if(ev.dataTransfer.files.length!==1)return warn('一次请拖入一张 SVG。');openFile(ev.dataTransfer.files[0])});
+$('search').oninput=listing;$('scope').onchange=listing;
+function switchTab(id){
+ for(const btn of document.querySelectorAll('[data-pane]')){
+  const on=btn.dataset.pane===id;btn.classList.toggle('on',on);$(btn.dataset.pane).hidden=!on
+ }
+}
+for(const btn of document.querySelectorAll('[data-pane]'))btn.onclick=()=>switchTab(btn.dataset.pane);
+for(const id of ['words','caseOn','wordOn','geneScope','italic','fontScope','fontFilter','family','custom','weight','slant','sizeMode','size','colorOn']){
+ $(id).oninput=()=>{
+  showEdits();cursor={};
+  if(id==='words'&&$('words').value.trim())$('italic').checked=true;
+  if(id==='family')$('custom').hidden=$('family').value!=='custom';
+  if(id==='sizeMode')sizeMode();
+  refresh()
+ }
+}
+$('size').onchange=()=>{if(!$('size').checkValidity()||!$('size').value){$('size').value=$('sizeMode').value==='absolute'?14:100;refresh()}};
+$('justItalic').onclick=()=>{showEdits();$('colorOn').checked=false;$('italic').checked=true;blankFont();saved=[];rulesUI();refresh();locate('gene')};
+$('justFont').onclick=()=>{showEdits();$('colorOn').checked=false;$('italic').checked=false;refresh()};
+$('geneNext').onclick=()=>locate('gene');$('fontNext').onclick=()=>locate('font');
+$('clearGene').onclick=()=>{showEdits();resetGene();refresh()};
+$('clearFont').onclick=()=>{showEdits();blankFont();refresh()};
+$('keep').onclick=()=>{showEdits();saved.push(settings());blankFont();rulesUI();refresh()};
+$('onlyFields').onclick=()=>{showEdits();$('colorOn').checked=true;for(const e of entries)e.sel=!!(e.auto&&e.field);$('search').value='';$('scope').value='field';listing();if(shown.length){picked=shown[0];focusEntry()}};
+$('reset').onclick=()=>{showEdits();$('colorOn').checked=true;for(let e of entries){e.sel=e.auto;e.col=e.base}$('search').value='';$('scope').value=entries.some(e=>e.auto)?'auto':'all';listing();fit()};
+$('resetAll').onclick=()=>{resetStyle();$('reset').click()};
+for(let s of ['all','none'])$(s).onclick=()=>{showEdits();if(s==='all')$('colorOn').checked=true;for(let e of shown)e.sel=s==='all';listing()};
+$('original').onclick=()=>{original=!original;$('original').textContent=original?'显示修改结果':'查看原图';$('original').setAttribute('aria-pressed',String(original));refresh()};
+
+$('fit').onclick=fit;$('minus').onclick=()=>zoom(1/1.45);$('plus').onclick=()=>zoom(1.45);
+window.addEventListener('resize',()=>{if(root)fit()});
+$('save').onclick=()=>{
+ const cp=raw.cloneNode(true),els=textParts(cp.documentElement);
+ if(original)showEdits();refresh();
+ for(const e of entries)if(e.tint||e.emph||e.rules.length)for(const p of partsOf(e)){
+   els[p.i].replaceWith(cp.importNode(p.el,true))
+ }
+ const data=new XMLSerializer().serializeToString(cp);
+ const url=URL.createObjectURL(new Blob([data],{type:'image/svg+xml;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=nameOut.replace('_图例上色.svg','_排版.svg');
+document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+};
+</script></body></html>
